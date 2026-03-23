@@ -1,0 +1,1690 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>ระบบเบิกจ่ายพัสดุโรงเรียน</title>
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700&family=IBM+Plex+Sans+Thai:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+
+<style>
+/* ─── CSS Variables ─── */
+:root {
+  --green-dark:   #1b4332;
+  --green-main:   #2d6a4f;
+  --green-mid:    #40916c;
+  --green-light:  #74c69d;
+  --green-pale:   #d8f3dc;
+  --green-bg:     #f0faf3;
+  --amber:        #f4a261;
+  --amber-dark:   #e76f51;
+  --red:          #e63946;
+  --blue:         #457b9d;
+  --text-dark:    #1a1a2e;
+  --text-mid:     #4a4a6a;
+  --text-light:   #8888aa;
+  --surface:      #ffffff;
+  --border:       #cde8d5;
+  --shadow:       0 2px 12px rgba(45,106,79,.10);
+  --shadow-md:    0 4px 24px rgba(45,106,79,.14);
+  --radius:       12px;
+  --radius-sm:    8px;
+  --font:         'Sarabun', sans-serif;
+}
+
+*,*::before,*::after { box-sizing: border-box; margin:0; padding:0; }
+
+body {
+  font-family: var(--font);
+  background: var(--green-bg);
+  color: var(--text-dark);
+  min-height: 100vh;
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+/* ─── SCROLLBAR ─── */
+::-webkit-scrollbar { width:6px; height:6px; }
+::-webkit-scrollbar-track { background:#f1f1f1; }
+::-webkit-scrollbar-thumb { background:var(--green-light); border-radius:3px; }
+
+/* ─── PAGE MANAGEMENT ─── */
+.page { display:none; }
+.page.active { display:block; }
+
+/* ═══════════════════════════════════════════════
+   LOGIN PAGE
+═══════════════════════════════════════════════ */
+#loginPage {
+  min-height:100vh;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  background: linear-gradient(135deg, var(--green-dark) 0%, var(--green-main) 50%, var(--green-mid) 100%);
+  padding:16px;
+}
+
+.login-card {
+  background:var(--surface);
+  border-radius:20px;
+  box-shadow: 0 20px 60px rgba(0,0,0,.25);
+  padding:48px 40px 40px;
+  width:100%;
+  max-width:420px;
+  animation: fadeUp .5s ease;
+}
+
+.login-logo {
+  text-align:center;
+  margin-bottom:28px;
+}
+
+.login-logo .icon {
+  width:72px; height:72px;
+  background: linear-gradient(135deg, var(--green-main), var(--green-mid));
+  border-radius:20px;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  font-size:34px;
+  margin-bottom:14px;
+  box-shadow: 0 8px 24px rgba(45,106,79,.3);
+}
+
+.login-logo h1 {
+  font-size:22px;
+  font-weight:700;
+  color:var(--green-dark);
+  line-height:1.3;
+}
+
+.login-logo p {
+  font-size:13px;
+  color:var(--text-light);
+  margin-top:4px;
+}
+
+.form-group {
+  margin-bottom:18px;
+}
+
+.form-group label {
+  display:block;
+  font-weight:600;
+  font-size:14px;
+  color:var(--text-mid);
+  margin-bottom:6px;
+}
+
+.form-group input,
+.form-group select,
+.form-group textarea {
+  width:100%;
+  padding:11px 14px;
+  border:1.5px solid var(--border);
+  border-radius:var(--radius-sm);
+  font-family:var(--font);
+  font-size:15px;
+  color:var(--text-dark);
+  background:var(--surface);
+  transition: border-color .2s, box-shadow .2s;
+  outline:none;
+}
+
+.form-group input:focus,
+.form-group select:focus,
+.form-group textarea:focus {
+  border-color:var(--green-mid);
+  box-shadow: 0 0 0 3px rgba(64,145,108,.15);
+}
+
+.form-group textarea {
+  resize:vertical;
+  min-height:80px;
+}
+
+/* ─── BUTTONS ─── */
+.btn {
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  padding:10px 20px;
+  border:none;
+  border-radius:var(--radius-sm);
+  font-family:var(--font);
+  font-size:14px;
+  font-weight:600;
+  cursor:pointer;
+  transition: all .2s;
+  text-decoration:none;
+}
+
+.btn-primary {
+  background:var(--green-main);
+  color:#fff;
+  width:100%;
+  justify-content:center;
+  padding:13px;
+  font-size:16px;
+  border-radius:var(--radius-sm);
+}
+.btn-primary:hover { background:var(--green-dark); transform:translateY(-1px); box-shadow:var(--shadow-md); }
+
+.btn-green  { background:var(--green-main); color:#fff; }
+.btn-green:hover  { background:var(--green-dark); }
+.btn-amber  { background:var(--amber); color:#fff; }
+.btn-amber:hover  { background:var(--amber-dark); }
+.btn-red    { background:var(--red); color:#fff; }
+.btn-red:hover    { background:#c1121f; }
+.btn-blue   { background:var(--blue); color:#fff; }
+.btn-blue:hover   { background:#1d3557; }
+.btn-outline {
+  background:transparent;
+  color:var(--green-main);
+  border:1.5px solid var(--green-main);
+}
+.btn-outline:hover { background:var(--green-pale); }
+.btn-sm { padding:6px 14px; font-size:13px; }
+.btn-icon { padding:8px; }
+
+.btn:disabled { opacity:.5; cursor:not-allowed; transform:none !important; }
+
+/* ─── ALERT ─── */
+.alert {
+  padding:12px 16px;
+  border-radius:var(--radius-sm);
+  font-size:14px;
+  margin-bottom:16px;
+  display:none;
+  align-items:center;
+  gap:8px;
+}
+.alert.show { display:flex; }
+.alert-error   { background:#ffe8e8; color:var(--red); border:1px solid #ffb3b3; }
+.alert-success { background:var(--green-pale); color:var(--green-dark); border:1px solid var(--green-light); }
+.alert-warning { background:#fff3cd; color:#856404; border:1px solid #ffc107; }
+
+/* ═══════════════════════════════════════════════
+   MAIN APP LAYOUT
+═══════════════════════════════════════════════ */
+#appPage { min-height:100vh; display:flex; flex-direction:column; }
+
+/* ─── TOP NAV ─── */
+.topnav {
+  background: linear-gradient(90deg, var(--green-dark), var(--green-main));
+  color:#fff;
+  padding:0 24px;
+  height:60px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  box-shadow: 0 2px 12px rgba(0,0,0,.15);
+  position:sticky;
+  top:0;
+  z-index:100;
+}
+
+.topnav-brand {
+  display:flex;
+  align-items:center;
+  gap:10px;
+  font-size:17px;
+  font-weight:700;
+}
+.topnav-brand .icon { font-size:22px; }
+
+.topnav-user {
+  display:flex;
+  align-items:center;
+  gap:12px;
+}
+
+.user-badge {
+  display:flex;
+  align-items:center;
+  gap:8px;
+  background:rgba(255,255,255,.15);
+  border-radius:30px;
+  padding:5px 14px 5px 8px;
+  font-size:14px;
+}
+
+.user-avatar {
+  width:30px; height:30px;
+  border-radius:50%;
+  background:var(--green-light);
+  color:var(--green-dark);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-weight:700;
+  font-size:13px;
+}
+
+.role-tag {
+  font-size:11px;
+  padding:2px 8px;
+  border-radius:10px;
+  font-weight:600;
+  text-transform:uppercase;
+  letter-spacing:.5px;
+}
+.role-admin { background:var(--amber); color:#fff; }
+.role-user  { background:rgba(255,255,255,.25); color:#fff; }
+
+.btn-logout {
+  background:rgba(255,255,255,.2);
+  color:#fff;
+  border:1.5px solid rgba(255,255,255,.4);
+  padding:6px 14px;
+  border-radius:20px;
+  font-size:13px;
+  cursor:pointer;
+  font-family:var(--font);
+  font-weight:600;
+  transition:all .2s;
+}
+.btn-logout:hover { background:rgba(255,255,255,.35); }
+
+/* ─── TAB NAV ─── */
+.tabnav {
+  background:var(--surface);
+  border-bottom:2px solid var(--border);
+  padding:0 24px;
+  display:flex;
+  gap:0;
+  overflow-x:auto;
+}
+
+.tab-btn {
+  padding:14px 20px;
+  border:none;
+  background:transparent;
+  cursor:pointer;
+  font-family:var(--font);
+  font-size:14px;
+  font-weight:600;
+  color:var(--text-light);
+  border-bottom:3px solid transparent;
+  margin-bottom:-2px;
+  transition:all .2s;
+  white-space:nowrap;
+  display:flex;
+  align-items:center;
+  gap:6px;
+}
+.tab-btn:hover { color:var(--green-main); }
+.tab-btn.active { color:var(--green-main); border-bottom-color:var(--green-main); }
+
+/* ─── MAIN CONTENT ─── */
+.main-content {
+  flex:1;
+  padding:24px;
+  max-width:1100px;
+  margin:0 auto;
+  width:100%;
+}
+
+.section { display:none; }
+.section.active { display:block; }
+
+/* ─── SECTION HEADER ─── */
+.section-header {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  margin-bottom:20px;
+  flex-wrap:wrap;
+  gap:12px;
+}
+
+.section-title {
+  font-size:20px;
+  font-weight:700;
+  color:var(--green-dark);
+  display:flex;
+  align-items:center;
+  gap:8px;
+}
+
+/* ─── CARD ─── */
+.card {
+  background:var(--surface);
+  border-radius:var(--radius);
+  box-shadow:var(--shadow);
+  border:1px solid var(--border);
+  overflow:hidden;
+}
+
+.card-header {
+  padding:16px 20px;
+  border-bottom:1px solid var(--border);
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  background:var(--green-bg);
+}
+
+.card-header h3 {
+  font-size:16px;
+  font-weight:700;
+  color:var(--green-dark);
+}
+
+.card-body {
+  padding:20px;
+}
+
+/* ─── TABLE ─── */
+.table-wrap { overflow-x:auto; }
+
+table {
+  width:100%;
+  border-collapse:collapse;
+  font-size:14px;
+}
+
+thead th {
+  background:var(--green-dark);
+  color:#fff;
+  padding:11px 14px;
+  text-align:left;
+  font-weight:600;
+  white-space:nowrap;
+}
+
+tbody tr {
+  border-bottom:1px solid var(--border);
+  transition:background .15s;
+}
+
+tbody tr:hover { background:var(--green-bg); }
+tbody td { padding:11px 14px; vertical-align:middle; }
+
+/* ─── STATUS BADGES ─── */
+.badge {
+  display:inline-block;
+  padding:3px 10px;
+  border-radius:20px;
+  font-size:12px;
+  font-weight:600;
+  white-space:nowrap;
+}
+.badge-pending  { background:#fff3cd; color:#856404; }
+.badge-approved { background:var(--green-pale); color:var(--green-dark); }
+.badge-rejected { background:#ffe8e8; color:var(--red); }
+.badge-issued   { background:#cce5ff; color:#004085; }
+.badge-low      { background:#ffe8e8; color:var(--red); }
+.badge-ok       { background:var(--green-pale); color:var(--green-dark); }
+
+/* ─── STATS CARDS ─── */
+.stats-grid {
+  display:grid;
+  grid-template-columns:repeat(auto-fit, minmax(180px,1fr));
+  gap:16px;
+  margin-bottom:24px;
+}
+
+.stat-card {
+  background:var(--surface);
+  border-radius:var(--radius);
+  padding:20px;
+  border:1px solid var(--border);
+  box-shadow:var(--shadow);
+  display:flex;
+  align-items:center;
+  gap:16px;
+}
+
+.stat-icon {
+  width:48px; height:48px;
+  border-radius:12px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:24px;
+  flex-shrink:0;
+}
+
+.stat-icon.green  { background:var(--green-pale); }
+.stat-icon.amber  { background:#fff3cd; }
+.stat-icon.red    { background:#ffe8e8; }
+.stat-icon.blue   { background:#cce5ff; }
+
+.stat-info p {
+  font-size:24px;
+  font-weight:700;
+  color:var(--green-dark);
+  line-height:1;
+}
+.stat-info span {
+  font-size:12px;
+  color:var(--text-light);
+  margin-top:4px;
+  display:block;
+}
+
+/* ─── FORM CARD ─── */
+.form-row {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:16px;
+}
+@media(max-width:600px){ .form-row { grid-template-columns:1fr; } }
+
+/* ─── ITEM LIST (in requisition form) ─── */
+.req-items-list {
+  border:1.5px solid var(--border);
+  border-radius:var(--radius-sm);
+  overflow:hidden;
+  margin-bottom:12px;
+}
+
+.req-item-row {
+  display:grid;
+  grid-template-columns:1fr auto auto auto;
+  gap:8px;
+  padding:10px 12px;
+  background:var(--green-bg);
+  border-bottom:1px solid var(--border);
+  align-items:center;
+}
+.req-item-row:last-child { border-bottom:none; }
+
+.req-item-row select,
+.req-item-row input {
+  padding:7px 10px;
+  border:1.5px solid var(--border);
+  border-radius:6px;
+  font-family:var(--font);
+  font-size:14px;
+  outline:none;
+  background:var(--surface);
+}
+.req-item-row select { width:100%; }
+.req-item-row input { width:80px; }
+
+.btn-remove-item {
+  background:var(--red);
+  color:#fff;
+  border:none;
+  border-radius:6px;
+  width:30px; height:30px;
+  cursor:pointer;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:16px;
+  flex-shrink:0;
+  transition:background .2s;
+}
+.btn-remove-item:hover { background:#c1121f; }
+
+/* ─── REQUISITION DETAIL MODAL ─── */
+.modal-overlay {
+  display:none;
+  position:fixed; inset:0;
+  background:rgba(0,0,0,.45);
+  z-index:1000;
+  align-items:center;
+  justify-content:center;
+  padding:16px;
+}
+.modal-overlay.open { display:flex; }
+
+.modal {
+  background:var(--surface);
+  border-radius:var(--radius);
+  box-shadow: 0 20px 60px rgba(0,0,0,.25);
+  width:100%;
+  max-width:580px;
+  max-height:90vh;
+  overflow-y:auto;
+  animation: fadeUp .25s ease;
+}
+
+.modal-header {
+  padding:20px 24px 16px;
+  border-bottom:1px solid var(--border);
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  position:sticky; top:0;
+  background:var(--surface);
+  z-index:1;
+}
+
+.modal-header h3 { font-size:18px; font-weight:700; color:var(--green-dark); }
+
+.btn-close {
+  background:none;
+  border:none;
+  font-size:22px;
+  cursor:pointer;
+  color:var(--text-light);
+  line-height:1;
+  padding:4px 8px;
+  border-radius:6px;
+}
+.btn-close:hover { background:var(--green-bg); color:var(--text-dark); }
+
+.modal-body { padding:24px; }
+
+.detail-grid {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:12px 20px;
+  margin-bottom:20px;
+}
+
+.detail-item label {
+  font-size:12px;
+  font-weight:600;
+  color:var(--text-light);
+  text-transform:uppercase;
+  letter-spacing:.5px;
+  display:block;
+  margin-bottom:4px;
+}
+.detail-item span {
+  font-size:15px;
+  color:var(--text-dark);
+  font-weight:500;
+}
+
+.modal-footer {
+  padding:16px 24px;
+  border-top:1px solid var(--border);
+  display:flex;
+  gap:10px;
+  justify-content:flex-end;
+  flex-wrap:wrap;
+}
+
+/* ─── STOCK ADJUST MODAL ─── */
+.adjust-modal {
+  max-width:400px;
+}
+
+/* ─── SEARCH / FILTER BAR ─── */
+.filter-bar {
+  display:flex;
+  gap:10px;
+  margin-bottom:16px;
+  flex-wrap:wrap;
+}
+
+.search-input {
+  flex:1;
+  min-width:200px;
+  padding:9px 14px;
+  border:1.5px solid var(--border);
+  border-radius:var(--radius-sm);
+  font-family:var(--font);
+  font-size:14px;
+  outline:none;
+  background:var(--surface);
+}
+.search-input:focus { border-color:var(--green-mid); }
+
+.filter-select {
+  padding:9px 12px;
+  border:1.5px solid var(--border);
+  border-radius:var(--radius-sm);
+  font-family:var(--font);
+  font-size:14px;
+  background:var(--surface);
+  outline:none;
+  cursor:pointer;
+}
+.filter-select:focus { border-color:var(--green-mid); }
+
+/* ─── LOADING ─── */
+.loading-overlay {
+  display:none;
+  position:fixed; inset:0;
+  background:rgba(255,255,255,.8);
+  z-index:2000;
+  align-items:center;
+  justify-content:center;
+  flex-direction:column;
+  gap:12px;
+}
+.loading-overlay.show { display:flex; }
+
+.spinner {
+  width:44px; height:44px;
+  border:4px solid var(--green-pale);
+  border-top-color:var(--green-main);
+  border-radius:50%;
+  animation:spin .8s linear infinite;
+}
+
+/* ─── EMPTY STATE ─── */
+.empty-state {
+  text-align:center;
+  padding:48px 24px;
+  color:var(--text-light);
+}
+.empty-state .icon { font-size:48px; margin-bottom:12px; }
+.empty-state p { font-size:15px; }
+
+/* ─── ANIMATIONS ─── */
+@keyframes fadeUp {
+  from { opacity:0; transform:translateY(20px); }
+  to   { opacity:1; transform:translateY(0); }
+}
+@keyframes spin {
+  to { transform:rotate(360deg); }
+}
+
+.animate-in {
+  animation:fadeUp .4s ease;
+}
+
+/* ─── RESPONSIVE ─── */
+@media(max-width:640px) {
+  .main-content { padding:16px; }
+  .topnav { padding:0 16px; }
+  .topnav-brand span { display:none; }
+  .stats-grid { grid-template-columns:1fr 1fr; }
+  .detail-grid { grid-template-columns:1fr; }
+  .modal-footer { flex-direction:column; }
+  .modal-footer .btn { width:100%; justify-content:center; }
+  thead th:nth-child(n+4) { display:none; }
+  tbody td:nth-child(n+4) { display:none; }
+}
+
+/* ─── MISC ─── */
+.text-muted { color:var(--text-light); font-size:13px; }
+.text-danger { color:var(--red); }
+.text-success { color:var(--green-mid); }
+.divider { border:none; border-top:1px solid var(--border); margin:16px 0; }
+.flex-center { display:flex; align-items:center; justify-content:center; }
+</style>
+</head>
+<body>
+
+<!-- ════════════════════════════════════════════
+     LOADING OVERLAY
+════════════════════════════════════════════ -->
+<div class="loading-overlay" id="loadingOverlay">
+  <div class="spinner"></div>
+  <p style="color:var(--green-dark);font-weight:600;">กำลังโหลด...</p>
+</div>
+
+<!-- ════════════════════════════════════════════
+     LOGIN PAGE
+════════════════════════════════════════════ -->
+<div id="loginPage" class="page active">
+  <div class="login-card">
+    <div class="login-logo">
+      <div class="icon">📦</div>
+      <h1>ระบบเบิกจ่ายพัสดุ</h1>
+      <p>โรงเรียน — School Supply System</p>
+    </div>
+
+    <div class="alert alert-error" id="loginError">
+      <span>⚠️</span><span id="loginErrorMsg">เกิดข้อผิดพลาด</span>
+    </div>
+
+    <div class="form-group">
+      <label>ชื่อผู้ใช้</label>
+      <input type="text" id="loginUsername" placeholder="กรอก username" autocomplete="username"/>
+    </div>
+    <div class="form-group">
+      <label>รหัสผ่าน</label>
+      <input type="password" id="loginPassword" placeholder="กรอก password" autocomplete="current-password"/>
+    </div>
+    <button class="btn btn-primary" id="loginBtn" onclick="doLogin()">
+      <span id="loginBtnText">เข้าสู่ระบบ</span>
+    </button>
+
+    <p class="text-muted" style="text-align:center;margin-top:18px;font-size:13px;">
+      ทดสอบ: <strong>admin</strong> / admin1234 &nbsp;|&nbsp; <strong>user1</strong> / user1234
+    </p>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════
+     MAIN APP PAGE
+════════════════════════════════════════════ -->
+<div id="appPage" class="page">
+
+  <!-- TOP NAV -->
+  <nav class="topnav">
+    <div class="topnav-brand">
+      <span class="icon">📦</span>
+      <span>ระบบเบิกจ่ายพัสดุโรงเรียน</span>
+    </div>
+    <div class="topnav-user">
+      <div class="user-badge">
+        <div class="user-avatar" id="userAvatar">U</div>
+        <div>
+          <div style="font-size:13px;font-weight:600" id="navUsername">—</div>
+          <span class="role-tag" id="navRoleTag">user</span>
+        </div>
+      </div>
+      <button class="btn-logout" onclick="doLogout()">ออกจากระบบ</button>
+    </div>
+  </nav>
+
+  <!-- TAB NAV -->
+  <div class="tabnav">
+    <button class="tab-btn active" id="tab-inventory" onclick="switchTab('inventory')">
+      🗄️ คลังพัสดุ
+    </button>
+    <button class="tab-btn" id="tab-newreq" onclick="switchTab('newreq')">
+      📝 สร้างใบเบิก
+    </button>
+    <button class="tab-btn" id="tab-reqlist" onclick="switchTab('reqlist')">
+      📋 รายการใบเบิก
+    </button>
+  </div>
+
+  <!-- MAIN CONTENT -->
+  <div class="main-content">
+
+    <!-- ── SECTION: คลังพัสดุ ── -->
+    <div class="section active" id="section-inventory">
+      <div class="section-header">
+        <div class="section-title">🗄️ คลังพัสดุ</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn btn-green btn-sm" onclick="loadInventory()">🔄 รีเฟรช</button>
+          <button class="btn btn-green btn-sm admin-only" id="btnAddItem" onclick="openAddItemModal()">
+            ➕ เพิ่มพัสดุ
+          </button>
+        </div>
+      </div>
+
+      <!-- Stats -->
+      <div class="stats-grid" id="inventoryStats">
+        <div class="stat-card">
+          <div class="stat-icon green">📦</div>
+          <div class="stat-info">
+            <p id="statTotal">0</p>
+            <span>รายการพัสดุทั้งหมด</span>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon red">⚠️</div>
+          <div class="stat-info">
+            <p id="statLow">0</p>
+            <span>ใกล้หมดสต็อก</span>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon amber">📊</div>
+          <div class="stat-info">
+            <p id="statCats">0</p>
+            <span>หมวดหมู่</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Filter -->
+      <div class="filter-bar">
+        <input class="search-input" id="searchItem" placeholder="🔍 ค้นหาชื่อพัสดุ..." oninput="renderInventoryTable()"/>
+        <select class="filter-select" id="filterCat" onchange="renderInventoryTable()">
+          <option value="">ทุกหมวดหมู่</option>
+        </select>
+      </div>
+
+      <!-- Table -->
+      <div class="card">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>ชื่อพัสดุ</th>
+                <th>หมวดหมู่</th>
+                <th>หน่วย</th>
+                <th>คงเหลือ</th>
+                <th>ขั้นต่ำ</th>
+                <th>สถานะ</th>
+                <th class="admin-only">จัดการ</th>
+              </tr>
+            </thead>
+            <tbody id="inventoryTableBody">
+              <tr><td colspan="8" class="empty-state"><div class="icon">📭</div><p>ยังไม่มีข้อมูล</p></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── SECTION: สร้างใบเบิก ── -->
+    <div class="section" id="section-newreq">
+      <div class="section-title" style="margin-bottom:20px">📝 สร้างใบเบิกพัสดุ</div>
+
+      <div class="card">
+        <div class="card-header"><h3>ข้อมูลผู้เบิก</h3></div>
+        <div class="card-body">
+          <div class="alert alert-error" id="reqError">
+            <span>⚠️</span><span id="reqErrorMsg"></span>
+          </div>
+          <div class="alert alert-success" id="reqSuccess">
+            <span>✅</span><span id="reqSuccessMsg"></span>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label>ผู้เบิก</label>
+              <input type="text" id="reqName" readonly style="background:#f5f5f5"/>
+            </div>
+            <div class="form-group">
+              <label>หน่วยงาน / แผนก <span class="text-danger">*</span></label>
+              <input type="text" id="reqDept" placeholder="เช่น กลุ่มบริหารงานทั่วไป"/>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>วัตถุประสงค์การเบิก <span class="text-danger">*</span></label>
+            <input type="text" id="reqPurpose" placeholder="เช่น ใช้ในการสอน ประจำเดือนมิถุนายน"/>
+          </div>
+          <div class="form-group">
+            <label>หมายเหตุ</label>
+            <textarea id="reqNote" placeholder="(ถ้ามี)"></textarea>
+          </div>
+        </div>
+
+        <div class="card-header" style="margin-top:0">
+          <h3>รายการพัสดุที่ต้องการเบิก</h3>
+          <button class="btn btn-green btn-sm" onclick="addReqItemRow()">➕ เพิ่มรายการ</button>
+        </div>
+        <div class="card-body">
+          <div class="req-items-list" id="reqItemsList">
+            <!-- rows added here -->
+          </div>
+          <p class="text-muted" id="noItemsMsg">กดปุ่ม "เพิ่มรายการ" เพื่อเพิ่มพัสดุที่ต้องการเบิก</p>
+
+          <hr class="divider"/>
+          <div style="display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap">
+            <button class="btn btn-outline" onclick="clearReqForm()">🗑️ ล้างฟอร์ม</button>
+            <button class="btn btn-green" onclick="submitRequisition()">📤 ส่งใบเบิก</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── SECTION: รายการใบเบิก ── -->
+    <div class="section" id="section-reqlist">
+      <div class="section-header">
+        <div class="section-title">📋 รายการใบเบิก</div>
+        <button class="btn btn-green btn-sm" onclick="loadRequisitions()">🔄 รีเฟรช</button>
+      </div>
+
+      <!-- Filter -->
+      <div class="filter-bar">
+        <input class="search-input" id="searchReq" placeholder="🔍 ค้นหาชื่อ / แผนก..." oninput="renderReqTable()"/>
+        <select class="filter-select" id="filterStatus" onchange="renderReqTable()">
+          <option value="">ทุกสถานะ</option>
+          <option value="รออนุมัติ">รออนุมัติ</option>
+          <option value="อนุมัติแล้ว">อนุมัติแล้ว</option>
+          <option value="ไม่อนุมัติ">ไม่อนุมัติ</option>
+          <option value="จ่ายแล้ว">จ่ายแล้ว</option>
+        </select>
+      </div>
+
+      <div class="card">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>เลขที่</th>
+                <th>วันที่</th>
+                <th>ผู้เบิก</th>
+                <th>หน่วยงาน</th>
+                <th>วัตถุประสงค์</th>
+                <th>สถานะ</th>
+                <th>รายละเอียด</th>
+              </tr>
+            </thead>
+            <tbody id="reqTableBody">
+              <tr><td colspan="7" class="empty-state"><div class="icon">📭</div><p>ยังไม่มีข้อมูล</p></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- end main-content -->
+</div><!-- end appPage -->
+
+<!-- ════════════════════════════════════════════
+     MODAL: รายละเอียดใบเบิก
+════════════════════════════════════════════ -->
+<div class="modal-overlay" id="reqDetailModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>📋 รายละเอียดใบเบิก</h3>
+      <button class="btn-close" onclick="closeModal('reqDetailModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="detail-grid">
+        <div class="detail-item"><label>เลขที่ใบเบิก</label><span id="dReqId">—</span></div>
+        <div class="detail-item"><label>วันที่</label><span id="dReqDate">—</span></div>
+        <div class="detail-item"><label>ผู้เบิก</label><span id="dReqName">—</span></div>
+        <div class="detail-item"><label>หน่วยงาน</label><span id="dReqDept">—</span></div>
+        <div class="detail-item" style="grid-column:1/-1"><label>วัตถุประสงค์</label><span id="dReqPurpose">—</span></div>
+        <div class="detail-item"><label>สถานะ</label><span id="dReqStatus">—</span></div>
+        <div class="detail-item"><label>หมายเหตุ</label><span id="dReqNote">—</span></div>
+      </div>
+
+      <h4 style="margin-bottom:10px;color:var(--green-dark)">รายการพัสดุ</h4>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th><th>ชื่อพัสดุ</th><th>จำนวน</th><th>หน่วย</th>
+            </tr>
+          </thead>
+          <tbody id="dReqItems"></tbody>
+        </table>
+      </div>
+
+      <!-- Admin: approve / reject / issue -->
+      <div class="admin-only" id="statusChangeSection" style="margin-top:20px">
+        <hr class="divider"/>
+        <h4 style="margin-bottom:10px;color:var(--green-dark)">อัปเดตสถานะ (Admin)</h4>
+        <div class="form-group">
+          <label>สถานะใหม่</label>
+          <select id="newStatus">
+            <option value="รออนุมัติ">รออนุมัติ</option>
+            <option value="อนุมัติแล้ว">อนุมัติแล้ว</option>
+            <option value="ไม่อนุมัติ">ไม่อนุมัติ</option>
+            <option value="จ่ายแล้ว">จ่ายแล้ว</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>หมายเหตุ (admin)</label>
+          <textarea id="adminNote" placeholder="(ถ้ามี)" style="min-height:60px"></textarea>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('reqDetailModal')">ปิด</button>
+      <button class="btn btn-green admin-only" id="btnUpdateStatus" onclick="submitUpdateStatus()">💾 บันทึกสถานะ</button>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════
+     MODAL: เพิ่มพัสดุ (Admin)
+════════════════════════════════════════════ -->
+<div class="modal-overlay" id="addItemModal">
+  <div class="modal adjust-modal">
+    <div class="modal-header">
+      <h3>➕ เพิ่มพัสดุใหม่</h3>
+      <button class="btn-close" onclick="closeModal('addItemModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="alert alert-error" id="addItemError">
+        <span>⚠️</span><span id="addItemErrorMsg"></span>
+      </div>
+      <div class="form-group">
+        <label>ชื่อพัสดุ <span class="text-danger">*</span></label>
+        <input type="text" id="newItemName" placeholder="เช่น กระดาษ A4"/>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>หมวดหมู่</label>
+          <input type="text" id="newItemCat" placeholder="เช่น เครื่องเขียน"/>
+        </div>
+        <div class="form-group">
+          <label>หน่วยนับ <span class="text-danger">*</span></label>
+          <input type="text" id="newItemUnit" placeholder="เช่น รีม, ด้าม, อัน"/>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>จำนวนเริ่มต้น</label>
+          <input type="number" id="newItemStock" value="0" min="0"/>
+        </div>
+        <div class="form-group">
+          <label>สต็อกขั้นต่ำ</label>
+          <input type="number" id="newItemMinStock" value="5" min="0"/>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>หมายเหตุ</label>
+        <input type="text" id="newItemNote" placeholder="(ถ้ามี)"/>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('addItemModal')">ยกเลิก</button>
+      <button class="btn btn-green" onclick="submitAddItem()">✅ บันทึก</button>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════
+     MODAL: ปรับสต็อก (Admin)
+════════════════════════════════════════════ -->
+<div class="modal-overlay" id="adjustStockModal">
+  <div class="modal adjust-modal">
+    <div class="modal-header">
+      <h3>🔧 ปรับสต็อก</h3>
+      <button class="btn-close" onclick="closeModal('adjustStockModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <p style="margin-bottom:16px;font-weight:600;color:var(--green-dark)" id="adjustItemName">—</p>
+      <div class="form-group">
+        <label>จำนวนสต็อกใหม่ (ระบุตัวเลขโดยตรง)</label>
+        <input type="number" id="adjustNewStock" min="0" placeholder="ระบุจำนวนคงเหลือใหม่"/>
+      </div>
+      <p class="text-muted">สต็อกปัจจุบัน: <strong id="adjustCurrentStock">0</strong></p>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('adjustStockModal')">ยกเลิก</button>
+      <button class="btn btn-amber" onclick="submitAdjustStock()">💾 บันทึก</button>
+    </div>
+  </div>
+</div>
+
+
+<!-- ════════════════════════════════════════════
+     JAVASCRIPT
+════════════════════════════════════════════ -->
+<script>
+// ─────────────────────────────────────────────
+// ⚠️  เปลี่ยน URL นี้ให้เป็น Web App URL ของคุณ
+// ─────────────────────────────────────────────
+const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbx_ykwF7F0Oj2OzTuFM45q7UcKwGoGkePjjR0IcTfdp9YwhbSEcehV1_kFwjrUeQDx8/exec";
+
+// ─── STATE ───
+let session    = null;   // { token, username, role }
+let inventory  = [];     // array of item objects
+let requisitions = [];   // array of requisition objects
+let currentReqId = null; // for modal
+let adjustItemId = null; // for adjust modal
+
+// ─────────────────────────────────────────────
+// INIT
+// ─────────────────────────────────────────────
+window.addEventListener("load", () => {
+  // ตรวจ session จาก localStorage
+  const saved = localStorage.getItem("school_session");
+  if (saved) {
+    try {
+      session = JSON.parse(saved);
+      showApp();
+    } catch(e) {
+      localStorage.removeItem("school_session");
+    }
+  }
+
+  // Enter key on login
+  document.getElementById("loginPassword").addEventListener("keydown", e => {
+    if (e.key === "Enter") doLogin();
+  });
+});
+
+// ─────────────────────────────────────────────
+// UTILS
+// ─────────────────────────────────────────────
+function showLoading(v) {
+  document.getElementById("loadingOverlay").classList.toggle("show", v);
+}
+
+function showPage(id) {
+  document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
+  document.getElementById(id).classList.add("active");
+}
+
+function showAlert(id, msgId, msg) {
+  document.getElementById(msgId).textContent = msg;
+  document.getElementById(id).classList.add("show");
+  setTimeout(() => document.getElementById(id).classList.remove("show"), 5000);
+}
+
+function openModal(id) {
+  document.getElementById(id).classList.add("open");
+}
+
+function closeModal(id) {
+  document.getElementById(id).classList.remove("open");
+}
+
+function applyRoleUI() {
+  const isAdmin = session.role === "admin";
+  document.querySelectorAll(".admin-only").forEach(el => {
+    el.style.display = isAdmin ? "" : "none";
+  });
+}
+
+// ─────────────────────────────────────────────
+// API CALL HELPERS
+// ─────────────────────────────────────────────
+async function apiGet(params) {
+  const url = new URL(SCRIPT_URL);
+  params.token = session ? session.token : "";
+  Object.entries(params).forEach(([k,v]) => url.searchParams.set(k, v));
+  const res = await fetch(url.toString());
+  return await res.json();
+}
+
+async function apiPost(body) {
+  body.token = session ? session.token : "";
+  const res = await fetch(SCRIPT_URL, {
+    method:"POST",
+    body: JSON.stringify(body)
+  });
+  return await res.json();
+}
+
+// ─────────────────────────────────────────────
+// LOGIN / LOGOUT
+// ─────────────────────────────────────────────
+async function doLogin() {
+  const username = document.getElementById("loginUsername").value.trim();
+  const password = document.getElementById("loginPassword").value;
+
+  if (!username || !password) {
+    showAlert("loginError","loginErrorMsg","กรุณากรอก username และ password");
+    return;
+  }
+
+  const btn = document.getElementById("loginBtn");
+  btn.disabled = true;
+  document.getElementById("loginBtnText").textContent = "กำลังเข้าสู่ระบบ...";
+  showLoading(true);
+
+  try {
+    const data = await apiPost({ action:"login", username, password });
+    if (data.ok) {
+      session = { token: data.token, username: data.username, role: data.role };
+      localStorage.setItem("school_session", JSON.stringify(session));
+      showApp();
+    } else {
+      showAlert("loginError","loginErrorMsg", data.message || "เข้าสู่ระบบล้มเหลว");
+    }
+  } catch(e) {
+    showAlert("loginError","loginErrorMsg","ไม่สามารถเชื่อมต่อ server ได้ กรุณาตรวจสอบ SCRIPT_URL");
+  } finally {
+    btn.disabled = false;
+    document.getElementById("loginBtnText").textContent = "เข้าสู่ระบบ";
+    showLoading(false);
+  }
+}
+
+function doLogout() {
+  session = null;
+  localStorage.removeItem("school_session");
+  inventory = [];
+  requisitions = [];
+  document.getElementById("loginUsername").value = "";
+  document.getElementById("loginPassword").value = "";
+  showPage("loginPage");
+}
+
+// ─────────────────────────────────────────────
+// SHOW APP AFTER LOGIN
+// ─────────────────────────────────────────────
+function showApp() {
+  // อัปเดต UI header
+  document.getElementById("navUsername").textContent = session.username;
+  document.getElementById("userAvatar").textContent  = session.username[0].toUpperCase();
+
+  const roleTag = document.getElementById("navRoleTag");
+  roleTag.textContent = session.role === "admin" ? "Admin" : "User";
+  roleTag.className = "role-tag " + (session.role === "admin" ? "role-admin" : "role-user");
+
+  // ใส่ชื่อใน form เบิก
+  document.getElementById("reqName").value = session.username;
+
+  showPage("appPage");
+  applyRoleUI();
+  switchTab("inventory");
+  loadInventory();
+}
+
+// ─────────────────────────────────────────────
+// TAB SWITCHING
+// ─────────────────────────────────────────────
+function switchTab(tab) {
+  document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+  document.querySelectorAll(".section").forEach(s => s.classList.remove("active"));
+  document.getElementById("tab-" + tab).classList.add("active");
+  document.getElementById("section-" + tab).classList.add("active");
+
+  if (tab === "reqlist") loadRequisitions();
+}
+
+// ─────────────────────────────────────────────
+// SECTION: INVENTORY
+// ─────────────────────────────────────────────
+async function loadInventory() {
+  showLoading(true);
+  try {
+    const data = await apiGet({ action:"getInventory" });
+    if (data.ok) {
+      inventory = data.data || [];
+      updateInventoryStats();
+      updateCatFilter();
+      renderInventoryTable();
+    } else {
+      alert("โหลดคลังพัสดุไม่สำเร็จ: " + data.message);
+    }
+  } catch(e) {
+    alert("เกิดข้อผิดพลาดในการเชื่อมต่อ");
+  } finally {
+    showLoading(false);
+  }
+}
+
+function updateInventoryStats() {
+  const low  = inventory.filter(i => Number(i.stock) <= Number(i.minStock));
+  const cats = new Set(inventory.map(i => i.cat).filter(Boolean));
+  document.getElementById("statTotal").textContent = inventory.length;
+  document.getElementById("statLow").textContent   = low.length;
+  document.getElementById("statCats").textContent  = cats.size;
+}
+
+function updateCatFilter() {
+  const cats = [...new Set(inventory.map(i => i.cat).filter(Boolean))].sort();
+  const sel  = document.getElementById("filterCat");
+  const cur  = sel.value;
+  sel.innerHTML = '<option value="">ทุกหมวดหมู่</option>';
+  cats.forEach(c => {
+    const opt = document.createElement("option");
+    opt.value = c; opt.textContent = c;
+    sel.appendChild(opt);
+  });
+  sel.value = cur;
+}
+
+function renderInventoryTable() {
+  const q   = document.getElementById("searchItem").value.toLowerCase();
+  const cat = document.getElementById("filterCat").value;
+
+  const filtered = inventory.filter(i => {
+    const matchQ   = !q || i.name.toLowerCase().includes(q) || (i.cat||"").toLowerCase().includes(q);
+    const matchCat = !cat || i.cat === cat;
+    return matchQ && matchCat;
+  });
+
+  const tbody = document.getElementById("inventoryTableBody");
+
+  if (filtered.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="8"><div class="empty-state"><div class="icon">🔍</div><p>ไม่พบข้อมูลที่ค้นหา</p></div></td></tr>`;
+    return;
+  }
+
+  const isAdmin = session.role === "admin";
+  tbody.innerHTML = filtered.map((item, idx) => {
+    const low = Number(item.stock) <= Number(item.minStock);
+    const badge = low
+      ? '<span class="badge badge-low">⚠️ ใกล้หมด</span>'
+      : '<span class="badge badge-ok">✅ ปกติ</span>';
+    const adjustBtn = isAdmin
+      ? `<button class="btn btn-amber btn-sm" onclick="openAdjustModal('${item.id}','${escHtml(item.name)}',${item.stock})">🔧 ปรับ</button>`
+      : "";
+    return `
+      <tr>
+        <td>${idx+1}</td>
+        <td><strong>${escHtml(item.name)}</strong>${item.note ? `<br><small class="text-muted">${escHtml(item.note)}</small>` : ""}</td>
+        <td>${escHtml(item.cat||"-")}</td>
+        <td>${escHtml(item.unit)}</td>
+        <td><strong style="color:${low?"var(--red)":"var(--green-dark)"}">${item.stock}</strong></td>
+        <td>${item.minStock}</td>
+        <td>${badge}</td>
+        <td class="admin-only">${adjustBtn}</td>
+      </tr>`;
+  }).join("");
+}
+
+// ─────────────────────────────────────────────
+// MODAL: เพิ่มพัสดุ (Admin)
+// ─────────────────────────────────────────────
+function openAddItemModal() {
+  document.getElementById("addItemError").classList.remove("show");
+  ["newItemName","newItemCat","newItemUnit","newItemNote"].forEach(id => {
+    document.getElementById(id).value = "";
+  });
+  document.getElementById("newItemStock").value    = "0";
+  document.getElementById("newItemMinStock").value = "5";
+  openModal("addItemModal");
+}
+
+async function submitAddItem() {
+  const name     = document.getElementById("newItemName").value.trim();
+  const cat      = document.getElementById("newItemCat").value.trim();
+  const unit     = document.getElementById("newItemUnit").value.trim();
+  const stock    = document.getElementById("newItemStock").value;
+  const minStock = document.getElementById("newItemMinStock").value;
+  const note     = document.getElementById("newItemNote").value.trim();
+
+  if (!name || !unit) {
+    showAlert("addItemError","addItemErrorMsg","กรุณากรอกชื่อและหน่วยนับ");
+    return;
+  }
+
+  showLoading(true);
+  try {
+    const data = await apiPost({ action:"addInventory", name, cat, unit, stock, minStock, note });
+    if (data.ok) {
+      closeModal("addItemModal");
+      await loadInventory();
+    } else {
+      showAlert("addItemError","addItemErrorMsg", data.message);
+    }
+  } catch(e) {
+    showAlert("addItemError","addItemErrorMsg","เกิดข้อผิดพลาดในการเชื่อมต่อ");
+  } finally {
+    showLoading(false);
+  }
+}
+
+// ─────────────────────────────────────────────
+// MODAL: ปรับสต็อก (Admin)
+// ─────────────────────────────────────────────
+function openAdjustModal(id, name, stock) {
+  adjustItemId = id;
+  document.getElementById("adjustItemName").textContent    = name;
+  document.getElementById("adjustCurrentStock").textContent = stock;
+  document.getElementById("adjustNewStock").value          = stock;
+  openModal("adjustStockModal");
+}
+
+async function submitAdjustStock() {
+  const newStock = document.getElementById("adjustNewStock").value;
+  if (newStock === "" || isNaN(newStock) || Number(newStock) < 0) {
+    alert("กรุณาระบุจำนวนสต็อกที่ถูกต้อง");
+    return;
+  }
+
+  showLoading(true);
+  try {
+    const data = await apiPost({ action:"adjustStock", id: adjustItemId, newStock: Number(newStock) });
+    if (data.ok) {
+      closeModal("adjustStockModal");
+      await loadInventory();
+    } else {
+      alert("ปรับสต็อกไม่สำเร็จ: " + data.message);
+    }
+  } catch(e) {
+    alert("เกิดข้อผิดพลาดในการเชื่อมต่อ");
+  } finally {
+    showLoading(false);
+  }
+}
+
+// ─────────────────────────────────────────────
+// SECTION: สร้างใบเบิก
+// ─────────────────────────────────────────────
+let reqRowCount = 0;
+
+function addReqItemRow() {
+  if (inventory.length === 0) {
+    alert("กรุณาโหลดคลังพัสดุก่อน (ไปที่แท็บ 'คลังพัสดุ' แล้วรีเฟรช)");
+    return;
+  }
+
+  reqRowCount++;
+  const rowId = "reqrow_" + reqRowCount;
+  document.getElementById("noItemsMsg").style.display = "none";
+
+  const options = inventory
+    .map(i => `<option value="${escHtml(i.name)}" data-unit="${escHtml(i.unit)}">${escHtml(i.name)} (คงเหลือ: ${i.stock} ${escHtml(i.unit)})</option>`)
+    .join("");
+
+  const div = document.createElement("div");
+  div.className = "req-item-row";
+  div.id = rowId;
+  div.innerHTML = `
+    <select onchange="updateReqRowUnit(this, '${rowId}')">
+      <option value="">-- เลือกพัสดุ --</option>
+      ${options}
+    </select>
+    <input type="number" min="1" value="1" placeholder="จำนวน" title="จำนวน"/>
+    <input type="text" placeholder="หน่วย" style="width:70px" readonly/>
+    <button class="btn-remove-item" onclick="removeReqRow('${rowId}')" title="ลบรายการ">✕</button>
+  `;
+
+  document.getElementById("reqItemsList").appendChild(div);
+}
+
+function updateReqRowUnit(sel, rowId) {
+  const opt  = sel.options[sel.selectedIndex];
+  const unit = opt ? opt.dataset.unit : "";
+  const row  = document.getElementById(rowId);
+  if (row) {
+    const inputs = row.querySelectorAll("input");
+    if (inputs[1]) inputs[1].value = unit;
+  }
+}
+
+function removeReqRow(rowId) {
+  const el = document.getElementById(rowId);
+  if (el) el.remove();
+  const list = document.getElementById("reqItemsList");
+  if (!list.children.length) {
+    document.getElementById("noItemsMsg").style.display = "";
+  }
+}
+
+function clearReqForm() {
+  document.getElementById("reqDept").value    = "";
+  document.getElementById("reqPurpose").value = "";
+  document.getElementById("reqNote").value    = "";
+  document.getElementById("reqItemsList").innerHTML = "";
+  document.getElementById("noItemsMsg").style.display = "";
+  document.getElementById("reqError").classList.remove("show");
+  document.getElementById("reqSuccess").classList.remove("show");
+  reqRowCount = 0;
+}
+
+async function submitRequisition() {
+  const dept    = document.getElementById("reqDept").value.trim();
+  const purpose = document.getElementById("reqPurpose").value.trim();
+  const note    = document.getElementById("reqNote").value.trim();
+
+  if (!dept || !purpose) {
+    showAlert("reqError","reqErrorMsg","กรุณากรอกหน่วยงานและวัตถุประสงค์");
+    return;
+  }
+
+  // รวบรวมรายการพัสดุ
+  const rows = document.querySelectorAll("#reqItemsList .req-item-row");
+  if (rows.length === 0) {
+    showAlert("reqError","reqErrorMsg","กรุณาเพิ่มรายการพัสดุอย่างน้อย 1 รายการ");
+    return;
+  }
+
+  const items = [];
+  let hasError = false;
+
+  rows.forEach(row => {
+    const sel    = row.querySelector("select");
+    const inputs = row.querySelectorAll("input");
+    const itemName = sel ? sel.value : "";
+    const qty      = inputs[0] ? Number(inputs[0].value) : 0;
+    const unit     = inputs[1] ? inputs[1].value : "";
+
+    if (!itemName) { hasError = true; return; }
+    if (!qty || qty <= 0) { hasError = true; return; }
+    items.push({ itemName, qty, unit });
+  });
+
+  if (hasError || items.length === 0) {
+    showAlert("reqError","reqErrorMsg","กรุณาเลือกพัสดุและระบุจำนวนให้ครบทุกรายการ");
+    return;
+  }
+
+  showLoading(true);
+  try {
+    const data = await apiPost({ action:"addRequisition", dept, purpose, note, items });
+    if (data.ok) {
+      showAlert("reqSuccess","reqSuccessMsg",`สร้างใบเบิกสำเร็จ! เลขที่: ${data.id}`);
+      clearReqForm();
+    } else {
+      showAlert("reqError","reqErrorMsg", data.message);
+    }
+  } catch(e) {
+    showAlert("reqError","reqErrorMsg","เกิดข้อผิดพลาดในการเชื่อมต่อ");
+  } finally {
+    showLoading(false);
+  }
+}
+
+// ─────────────────────────────────────────────
+// SECTION: รายการใบเบิก
+// ─────────────────────────────────────────────
+async function loadRequisitions() {
+  showLoading(true);
+  try {
+    const data = await apiGet({ action:"getRequisitions" });
+    if (data.ok) {
+      requisitions = (data.data || []).reverse(); // ล่าสุดก่อน
+      renderReqTable();
+    } else {
+      alert("โหลดใบเบิกไม่สำเร็จ: " + data.message);
+    }
+  } catch(e) {
+    alert("เกิดข้อผิดพลาดในการเชื่อมต่อ");
+  } finally {
+    showLoading(false);
+  }
+}
+
+function renderReqTable() {
+  const q      = document.getElementById("searchReq").value.toLowerCase();
+  const status = document.getElementById("filterStatus").value;
+
+  const filtered = requisitions.filter(r => {
+    const matchQ = !q ||
+      r.name.toLowerCase().includes(q) ||
+      r.dept.toLowerCase().includes(q) ||
+      r.id.toLowerCase().includes(q);
+    const matchS = !status || r.status === status;
+    return matchQ && matchS;
+  });
+
+  const tbody = document.getElementById("reqTableBody");
+
+  if (filtered.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="7"><div class="empty-state"><div class="icon">📭</div><p>ไม่พบรายการใบเบิก</p></div></td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = filtered.map(r => {
+    const badge = statusBadge(r.status);
+    const shortId = r.id.slice(-8);
+    return `
+      <tr>
+        <td><code style="font-size:12px">${shortId}</code></td>
+        <td>${r.date}</td>
+        <td>${escHtml(r.name)}</td>
+        <td>${escHtml(r.dept)}</td>
+        <td>${escHtml(r.purpose)}</td>
+        <td>${badge}</td>
+        <td>
+          <button class="btn btn-blue btn-sm" onclick="openReqDetail('${r.id}')">🔍 ดู</button>
+        </td>
+      </tr>`;
+  }).join("");
+}
+
+function statusBadge(status) {
+  const map = {
+    "รออนุมัติ":  "badge-pending",
+    "อนุมัติแล้ว":"badge-approved",
+    "ไม่อนุมัติ": "badge-rejected",
+    "จ่ายแล้ว":   "badge-issued"
+  };
+  return `<span class="badge ${map[status]||"badge-pending"}">${status}</span>`;
+}
+
+// ─────────────────────────────────────────────
+// MODAL: รายละเอียดใบเบิก
+// ─────────────────────────────────────────────
+function openReqDetail(reqId) {
+  const req = requisitions.find(r => r.id === reqId);
+  if (!req) return;
+
+  currentReqId = reqId;
+
+  document.getElementById("dReqId").textContent      = req.id;
+  document.getElementById("dReqDate").textContent    = req.date;
+  document.getElementById("dReqName").textContent    = req.name;
+  document.getElementById("dReqDept").textContent    = req.dept;
+  document.getElementById("dReqPurpose").textContent = req.purpose;
+  document.getElementById("dReqNote").textContent    = req.note || "-";
+  document.getElementById("dReqStatus").innerHTML    = statusBadge(req.status);
+
+  // รายการพัสดุ
+  const tbody = document.getElementById("dReqItems");
+  const items = req.items || [];
+  if (items.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="4" style="text-align:center;color:var(--text-light)">ไม่มีรายการ</td></tr>`;
+  } else {
+    tbody.innerHTML = items.map((item, idx) => `
+      <tr>
+        <td>${idx+1}</td>
+        <td>${escHtml(item.itemName)}</td>
+        <td><strong>${item.qty}</strong></td>
+        <td>${escHtml(item.unit)}</td>
+      </tr>`
+    ).join("");
+  }
+
+  // Admin section
+  if (session.role === "admin") {
+    document.getElementById("newStatus").value  = req.status;
+    document.getElementById("adminNote").value  = req.note || "";
+  }
+
+  openModal("reqDetailModal");
+}
+
+async function submitUpdateStatus() {
+  const status = document.getElementById("newStatus").value;
+  const note   = document.getElementById("adminNote").value.trim();
+
+  if (!status) { alert("กรุณาเลือกสถานะ"); return; }
+
+  showLoading(true);
+  closeModal("reqDetailModal");
+  try {
+    const data = await apiPost({
+      action: "updateRequisitionStatus",
+      id: currentReqId,
+      status,
+      note
+    });
+    if (data.ok) {
+      await loadRequisitions();
+      if (status === "อนุมัติแล้ว") {
+        await loadInventory(); // รีโหลดสต็อก
+      }
+    } else {
+      alert("อัปเดตสถานะไม่สำเร็จ: " + data.message);
+    }
+  } catch(e) {
+    alert("เกิดข้อผิดพลาดในการเชื่อมต่อ");
+  } finally {
+    showLoading(false);
+  }
+}
+
+// ─────────────────────────────────────────────
+// HELPERS
+// ─────────────────────────────────────────────
+function escHtml(str) {
+  if (str == null) return "";
+  return String(str)
+    .replace(/&/g,"&amp;")
+    .replace(/</g,"&lt;")
+    .replace(/>/g,"&gt;")
+    .replace(/"/g,"&quot;");
+}
+
+// ปิด modal เมื่อคลิกพื้นหลัง
+document.querySelectorAll(".modal-overlay").forEach(overlay => {
+  overlay.addEventListener("click", e => {
+    if (e.target === overlay) overlay.classList.remove("open");
+  });
+});
+</script>
+</body>
+</html>
